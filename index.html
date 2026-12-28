@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>MGSDC Worker Mgmt v2</title>
+  <link rel="icon" type="image/png" href="./icon.png">
+  <link rel="apple-touch-icon" href="./icon.png">
+  <meta name="theme-color" content="#0f172a">
+  <style>
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      background: #0f172a;
+      overflow: hidden;
+      font-family: system-ui, -apple-system, sans-serif;
+    }
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+    #bootSplash {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(145deg, #0b1120 0%, #172554 55%, #1e3a8a 100%);
+      color: #fff;
+      z-index: 20;
+      transition: opacity 0.25s ease;
+    }
+    #bootSplash img {
+      width: 78px;
+      height: 78px;
+      border-radius: 20px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.45);
+      margin-bottom: 14px;
+    }
+    .spinner {
+      width: 30px;
+      height: 30px;
+      border: 3px solid rgba(255, 255, 255, 0.25);
+      border-top-color: #f59e0b;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      margin-top: 10px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div id="bootSplash">
+    <img src="./icon.png" alt="MGSDC Worker Mgmt v2">
+    <div style="font-weight:700;font-size:1.05rem;">MGSDC Worker Mgmt v2</div>
+    <div style="font-size:0.82rem;opacity:0.75;margin-top:4px;">Connecting to portal...</div>
+    <div class="spinner"></div>
+  </div>
+
+  <iframe id="portalFrame" allow="camera; microphone; geolocation; clipboard-read; clipboard-write"></iframe>
+
+  <script>
+    const DEFAULT_EXEC_URL = 'https://script.google.com/macros/s/AKfycby_tJwDbqmQQ7oTZubeMmq8vL-eKsO6ByqudOO3pigF-l-AdsXy7pwa8iMTuLhLLZVDeQ/exec';
+
+    function getExecUrl_() {
+      const q = new URLSearchParams(location.search).get("exec");
+      if (q && q.startsWith("https://script.google.com/")) {
+        try { localStorage.setItem("mgsdc_v2_exec_url", q); } catch (e) {}
+        return q;
+      }
+      try {
+        const saved = localStorage.getItem("mgsdc_v2_exec_url");
+        if (saved && saved.startsWith("https://script.google.com/")) return saved;
+      } catch (e) {}
+      return DEFAULT_EXEC_URL;
+    }
+
+    const execUrl = getExecUrl_();
+    if (window.AndroidBridge && window.AndroidBridge.setExecUrl && execUrl.startsWith("https://")) {
+      try { window.AndroidBridge.setExecUrl(execUrl); } catch (e) {}
+    }
+
+    const frame = document.getElementById("portalFrame");
+    const splash = document.getElementById("bootSplash");
+    if (execUrl.startsWith("https://script.google.com/")) {
+      frame.src = execUrl;
+      frame.onload = () => {
+        splash.style.opacity = "0";
+        setTimeout(() => { splash.style.display = "none"; }, 250);
+      };
+    } else {
+      splash.innerHTML = '<div style="max-width:340px;padding:20px;text-align:center;"><b>Exec URL Missing</b><br><small style="opacity:0.8">Set DEFAULT_EXEC_URL in index.html or open with ?exec=YOUR_GAS_URL</small></div>';
+    }
+  </script>
+</body>
+</html>
