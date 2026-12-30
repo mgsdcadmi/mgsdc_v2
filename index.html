@@ -89,10 +89,12 @@
     const splash = document.getElementById("bootSplash");
     if (execUrl.startsWith("https://script.google.com/")) {
       frame.src = execUrl;
-      frame.onload = () => {
+      const hideSplash = () => {
         splash.style.opacity = "0";
-        setTimeout(() => { splash.style.display = "none"; }, 250);
+        setTimeout(() => { splash.style.display = "none"; }, 120);
       };
+      frame.onload = hideSplash;
+      setTimeout(hideSplash, 1800);
     } else {
       splash.innerHTML = '<div style="max-width:340px;padding:20px;text-align:center;"><b>Exec URL Missing</b><br><small style="opacity:0.8">Set DEFAULT_EXEC_URL in index.html or open with ?exec=YOUR_GAS_URL</small></div>';
     }
